@@ -52,7 +52,7 @@
 # Two video sinks write the same stack, side by side: Video Out the
 # pack's lossless mkv (mkv-ffv1-bt601), and Video Out Lossy its lossy
 # <stem>-lossy.mkv (mkv-h264, as decode-orc's H.264 for VP415e preset: CRF
-# 20, encoder preset slow). Everything else about the two is the same, and
+# 16, encoder preset slow). Everything else about the two is the same, and
 # build-pack.sh sets both from disc.conf and the selection alike. Both take
 # display_aspect_ratio auto, as decode-orc's LaserDisc Emulation Formats
 # require: the BT.601 sample aspect ratio, which displays the analogue active
@@ -745,7 +745,7 @@ dag:
           value: ""
         encoder_crf:
           type: int32
-          value: 20
+          value: 16
         encoder_preset:
           type: string
           value: slow

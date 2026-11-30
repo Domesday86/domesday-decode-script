@@ -2117,16 +2117,17 @@ check_mkv() {
 
 # check_lossy <lossy mkv> <work dir> <lossless metadata> <lossless probe>
 # <lossless frames>: the checks of the lossy mkv as vp415e loads it, against
-# decode-orc's LaserDisc Emulation Formats: the container, H.264 High 8-bit
-# 4:2:0 interlaced with its field order signalled, a closed GOP of exactly
-# one second (a keyframe at every 25th packet on PAL, 30th on NTSC, from the
-# first, and nowhere else), AAC audio, and the lossless file's frame count,
-# disc metadata document and disc tags, each the same. Reports with the
+# decode-orc's LaserDisc Emulation Formats: the container, H.264 High 4:2:2
+# Intra, 8-bit 4:2:2 (the lossless file's chroma), interlaced with its field
+# order signalled, every packet a keyframe (all-intra, since decode-orc's
+# fix for its issue #402; it was a one-second closed GOP of 4:2:0 before),
+# AAC audio, and the lossless file's frame count, disc metadata document and
+# disc tags, each the same. The four slices per frame the format also
+# specifies are not checked: ffprobe does not report them. Reports with the
 # caller's ok and fail, leaves probe-lossy.json in <work dir>, and sets the
 # caller's lossy_frames and lossy_keys.
 check_lossy() {
-  local mkv="$1" work="$2" meta="$3" lprobe="$4" want="$5" level text gop
-  case "$DISC_SYSTEM" in PAL) gop=25 ;; NTSC) gop=30 ;; esac
+  local mkv="$1" work="$2" meta="$3" lprobe="$4" want="$5" level text
   printf '{}\n' > "$work/probe-lossy.json"
   if [ ! -s "$mkv" ]; then
     fail "${mkv##*/} is missing or empty"
@@ -2140,8 +2141,8 @@ check_lossy() {
     [ .streams[] | select(.codec_type == "video") ] as $v | [ .streams[] | select(.codec_type == "audio") ] as $a
     | check(.format.format_name | startswith("matroska"); "the container is Matroska"; "the container is \(.format.format_name), not Matroska"),
       (if ($v | length) != 1 then "fail\t\($v | length) video streams, not one" else $v[0] |
-        check(.codec_name == "h264" and .profile == "High"; "video is H.264 High"; "video is \(.codec_name) \(.profile // ""), not H.264 High"),
-        check(.pix_fmt == "yuv420p" and (.bits_per_raw_sample // "8") == "8"; "video is yuv420p, 8-bit"; "video is \(.pix_fmt), \(.bits_per_raw_sample)-bit, not yuv420p 8-bit"),
+        check(.codec_name == "h264" and .profile == "High 4:2:2 Intra"; "video is H.264 High 4:2:2 Intra"; "video is \(.codec_name) \(.profile // ""), not H.264 High 4:2:2 Intra"),
+        check(.pix_fmt == "yuv422p" and (.bits_per_raw_sample // "8") == "8"; "video is yuv422p, 8-bit"; "video is \(.pix_fmt), \(.bits_per_raw_sample)-bit, not yuv422p 8-bit"),
         check("\(.width)x\(.height)" == $size; "video is \($size)"; "video is \(.width)x\(.height), not \($size)"),
         check(.r_frame_rate == $rate; "video is exactly \($rate)"; "video is \(.r_frame_rate), not \($rate)"),
         check(.sample_aspect_ratio == $sar; "sample aspect \($sar), the active line at 4:3 (display aspect \(.display_aspect_ratio))";
@@ -2160,14 +2161,13 @@ check_lossy() {
             "the disc tags differ from the lossless mkv'"'"'s")' \
     --arg size "$VIDEO_SIZE" --arg rate "$VIDEO_RATE" --arg sar "$VIDEO_SAR" "$work/probe-lossy.json")
 
-  # The keyframes, counted over the whole stream: exactly one at the start
-  # of every GOP, in the file's (decode) order.
+  # The keyframes, counted over the whole stream: every packet is one.
   read -r lossy_frames lossy_keys text < <(ffprobe -v error -select_streams v:0 -show_entries packet=flags -of csv=p=0 "$mkv" \
-    | awk -v g="$gop" '{ k = /^K/; if (k) keys++; if (k != ((n % g) == 0)) bad++; n++ } END { print n + 0, keys + 0, bad + 0 }')
+    | awk '{ if (/^K/) keys++; else bad++; n++ } END { print n + 0, keys + 0, bad + 0 }')
   if [ "$lossy_frames" -gt 0 ] && [ "$text" = 0 ]; then
-    ok "lossy: $lossy_keys keyframes in $lossy_frames video packets, one every $gop from the first and no others"
+    ok "lossy: all $lossy_frames video packets are keyframes (all-intra)"
   else
-    fail "lossy: $text of $lossy_frames video packets break the $gop-frame GOP ($lossy_keys keyframes)"
+    fail "lossy: $text of $lossy_frames video packets are not keyframes; the format is all-intra"
   fi
   if [ "$lossy_frames" = "$want" ]; then
     ok "lossy: $lossy_frames frames, as the lossless mkv"

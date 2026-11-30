@@ -171,8 +171,10 @@ The stages have changed in ways that matter here:
     default.
   - `mkv-h264` ("H.264 for VP415e", since decode-orc 6e8e467) is the lossy
     companion: the same grid, aspect, frames and disc metadata, in H.264
-    High 4:2:0 with a one-second closed GOP and AAC audio. Every pack carries
-    it as `<stem>-lossy.mkv`, from a second video sink, Video Out Lossy.
+    High 4:2:2 Intra, every frame a keyframe (all-intra since decode-orc
+    07f284b; High 4:2:0 with a one-second closed GOP before), and AAC
+    audio. Every pack carries it as `<stem>-lossy.mkv`, from a second
+    video sink, Video Out Lossy.
   - **Chroma decoder:** chosen per side, by content.
     - `palstill` (since 7995d1f; `transform2d` before) for still frames.
     - `transform3d` for motion.
