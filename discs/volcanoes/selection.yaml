@@ -5,8 +5,9 @@
 # what each adds; the VFS lists its sets best first. Every mapped set a stack
 # leaves out goes under dropped, with a reason.
 #
-# The evidence (orc-31d22e6, 2026-10-24): all five sets are one pressing on
-# every count -- Source Alignment finds one stamper group, every set reads the same
+# The evidence (orc-31d22e6, 2026-10-24; orc-f3b9add, 2026-12-05, with
+# DS6, a new copy captured by CCH in November 2026): all six sets are one
+# pressing on every count -- Source Alignment finds one stamper group, every set reads the same
 # disc metadata (CAV side 1, user code 1986, CX off, Amendment 2 present),
 # and every pair of EFM images holds the same bytes wherever both recovered
 # a sector. None is soft at 5-6 MHz.
@@ -15,19 +16,22 @@ pressing: A
 
 video:
   # By what each adds, the predicted stack σ without it, from Source
-  # Alignment's capture comparison (orc-1a152d6, 2026-10-27), and its share of
-  # the weight: DS1 5.05 (24%), DS2 5.03 (23%), DS3 4.96 (21%), DS4 4.87 (18%),
-  # DS5 4.75 (14%); 4.41 with all five. Every set adds, so none is left out.
-  # DS1 is first: it is the compare report's suggested reference (15 padding
-  # frames, adds the most), and sample_align lines the others up on its sample
-  # grid. The next choice is DS4 (16 padding frames, adds 4.87).
-  sets: [DS1, DS2, DS3, DS4, DS5]
+  # Alignment's capture comparison (orc-f3b9add, 2026-12-05), and its share of
+  # the weight: DS1 4.75 (22%), DS2 4.71 (21%), DS3 4.65 (19%), DS4 4.58 (16%),
+  # DS5 4.49 (13%), DS6 4.41 (9%); 4.2 with all six. Every set adds, so none is
+  # left out: DS6 is the noisiest (σ 13.67, white SNR 32.0 dB) but sharp (5-6
+  # MHz response 1.06). DS1 is first: it is the compare report's suggested
+  # reference (0 padding frames, adds the most), and sample_align lines the
+  # others up on its sample grid. The next choice is DS4 (4 padding frames,
+  # adds 4.58).
+  sets: [DS1, DS2, DS3, DS4, DS5, DS6]
   dropped: []
 
 vfs:
-  # By data loss after C2: 0.008%, 0.024%, 0.032%, 0.056%, 1.74%. DS3 is the
-  # most damaged, but it agrees with the others wherever both recovered a
-  # sector, so it still votes; last, since vfs-stacker breaks a split vote
-  # towards its first input.
-  sets: [DS1, DS2, DS4, DS5, DS3]
+  # By data loss after C2 (orc-f3b9add): DS1 0.008%, DS2 0.025%, DS4 0.040%,
+  # DS5 0.056%, DS3 1.83%, DS6 1.97%. DS3 and DS6 are the most damaged, but
+  # they agree with the others wherever both recovered a sector, so they
+  # still vote; last, since vfs-stacker breaks a split vote towards its
+  # first input. DS6 recovers no sector the others lack.
+  sets: [DS1, DS2, DS4, DS5, DS3, DS6]
   dropped: []

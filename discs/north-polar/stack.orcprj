@@ -15,7 +15,7 @@
 # map.orcprj. The sources must be the video sets of selection.yaml, in the
 # same order: the first sets the Stacker's sample grid (the compare report's
 # suggested reference). Adding or dropping a set means editing this project.
-# They are DS2 DS1, as selection.yaml has them.
+# They are DS2 DS1 DS3, as selection.yaml has them.
 #
 # The chain follows decode-orc#354's advice, as on Community South:
 #
@@ -24,10 +24,11 @@
 #   sets each one's carrier_black_mhz from framemaps/<set>.carrier, which the
 #   map stage measures.
 # - The Stacker is Weighted, with sample_align and still_frame_stacking.
-#   pressing_repair is off for now. The two sets are captures of two copies
-#   of the disc, and whether they come from different stamper groups is for
-#   the compare stage to say (selection.yaml); if they do, the repair can
-#   replace a defect every disc of one stamper carries with the other's.
+#   pressing_repair is off: the three sets are captures of three copies of
+#   the disc, and the compare stage finds them one stamper group (A), so no
+#   set can replace a defect the others' stamper carries. With three sources
+#   the Stacker's differential dropout detection (no_diff_dod false) is in
+#   play for the first time on this disc.
 # - No Audio Channel Map vbi_mono_average. audio_stacking stays Mean.
 # - Dropout Correction fills dropouts by interpolate, from the clean lines
 #   above and below, luma and chroma apart.
@@ -378,6 +379,48 @@ dag:
         encoder_preset:
           type: string
           value: slow
+    - id: 14
+      stage: PAL_CVBS_Source
+      node_type: SOURCE
+      display_name: CVBS Source
+      user_label: DS3
+      x: 50
+      y: 300
+      parameters:
+        c_path:
+          type: string
+          value: ""
+        input_path:
+          type: string
+          value: ""
+        sample_encoding:
+          type: string
+          value: From metadata
+        y_path:
+          type: string
+          value: ""
+    - id: 15
+      stage: frame_map
+      node_type: TRANSFORM
+      display_name: Frame Map
+      user_label: DS3 map
+      x: 275
+      y: 300
+      parameters:
+        ranges:
+          type: string
+          value: ""
+    - id: 16
+      stage: fm_beat_cancel
+      node_type: TRANSFORM
+      display_name: FM Beat Cancel
+      user_label: DS3 beat
+      x: 387
+      y: 300
+      parameters:
+        carrier_black_mhz:
+          type: double
+          value: 7.1
   edges:
     - from: 1
       to: 3
@@ -403,3 +446,9 @@ dag:
       to: 8
     - from: 12
       to: 13
+    - from: 14
+      to: 15
+    - from: 15
+      to: 16
+    - from: 16
+      to: 5

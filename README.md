@@ -119,8 +119,11 @@ script's disc or pack: `volcanoes`, `community-south`, `national-a`,
 Output goes to `<output root>/<set>/<decoder>/<capture basename>.*`, where
 `<decoder>` names the ld-decode commit that produced the decode — see [Which
 ld-decode made a decode](#which-ld-decode-made-a-decode). The decode is named
-after the capture, minus its `.ldf` and with any spaces turned into dashes, so
-nothing downstream has to quote it. The captures in the library keep their own
+after the capture, minus its extension (`.ldf`, or `.ddd.flac` for a capture
+kept in the Domesday Duplicator's own native FLAC) and with any spaces turned
+into dashes, so nothing downstream has to quote it. ld-decode reads both
+formats, so the newer `.ddd.flac` captures are kept as they were uploaded
+rather than repacked. The captures in the library keep their own
 names; only the decode is renamed.
 
 ## The network shares
@@ -377,21 +380,21 @@ is launched.
 
 Volcanoes is **single-sided**: the second side carries no content, so a disc set
 here is one capture rather than the four a Domesday set holds. The library has
-five sets — five independent captures of the same disc, made between 2019 and
+six sets — six independent captures of the same disc, made between 2019 and
 2026 — and each is decoded in its own right, so they can be compared against
 each other or combined.
 
 ```sh
 nix develop
-./decode-volcanoes.sh                  # all five sets, first 1000 frames each
+./decode-volcanoes.sh                  # all six sets, first 1000 frames each
 ./decode-volcanoes.sh --frames 2       # quick smoke test
 ./decode-volcanoes.sh --frames all DS3 # one set in full
-./decode-volcanoes.sh --frames all -j 2   # all five, two at a time
+./decode-volcanoes.sh --frames all -j 2   # all six, two at a time
 ./decode-volcanoes.sh --list
 ```
 
-Sets are named `DS1` to `DS5`, matched regardless of case. With none named,
-all five are decoded. Output goes to
+Sets are named `DS1` to `DS6`, matched regardless of case. With none named,
+all six are decoded. Output goes to
 `<output root>/<set>/<decoder>/<capture basename>.*`, with the output root
 defaulting to `/Users/Shared/Domesday86/Domesday86_Decodes/decode-script/volcanoes`.
 
@@ -428,7 +431,10 @@ than taken on trust, and they behave exactly like the earlier sets:
 - **CAV, end to end,** by the same probes, and both captures begin at picture #1,
   at file frames 342 (DS4) and 363 (DS5).
 
-The table carries a "first picture" column that is `1` for all five captures,
+DS6 (2026-11-28, a CCH copy of the disc) is a `.ddd.flac` capture, and its
+metadata gives its programme as pictures 1–54000, as on the others.
+
+The table carries a "first picture" column that is `1` for all six captures,
 each of which begins at the head of the side. It exists for a side the player
 lost and had to be captured in more than one pass, whose later part picks up
 mid-disc; the Domesday library has one such side, and this one has none.
@@ -973,23 +979,24 @@ and stamps its decodes for `build-pack.sh` as
 
 | Side | Script | Pack | Captures |
 | --- | --- | --- | --- |
-| Side 1 | `decode-countryside-side1.sh` | `countryside-side1`, stem `countryside_s1` | DS1–DS5 |
-| Side 2 | `decode-countryside-side2.sh` | `countryside-side2`, stem `countryside_s2` | DS1–DS5 |
+| Side 1 | `decode-countryside-side1.sh` | `countryside-side1`, stem `countryside_s1` | DS1–DS6 |
+| Side 2 | `decode-countryside-side2.sh` | `countryside-side2`, stem `countryside_s2` | DS1–DS6 |
 
-The library holds five sets — five independent captures of the disc, made
-between 2019 and 2021 — and every one has **both sides**, so there are **ten
-captures**, five per script. Each is decoded in its own right, so they can be
+The library holds six sets — six independent captures of the disc, made
+between 2019 and 2026 — and every one has **both sides**, so there are **twelve
+captures**, six per script. DS6 (2026-11-28, a CCH copy of the disc) is kept in
+the Domesday Duplicator's native FLAC, as `.ddd.flac`. Each is decoded in its own right, so they can be
 compared against each other or combined.
 
 ```sh
 nix develop
-./decode-countryside-side1.sh --list              # the first side's five captures
+./decode-countryside-side1.sh --list              # the first side's six captures
 ./decode-countryside-side1.sh --frames 30 DS1     # quick smoke test
 ./decode-countryside-side1.sh --frames all DS3    # one set in full
 ./decode-countryside-side2.sh --frames all -j 2   # the second side, two at a time
 ```
 
-Sets are named `DS1` to `DS5`, matched regardless of case. With none named,
+Sets are named `DS1` to `DS6`, matched regardless of case. With none named,
 every set the script lists is decoded. Output goes to
 `<output root>/<set>/<decoder>-<date>/<capture basename>.*`, with the output
 roots
@@ -1090,20 +1097,21 @@ checks and stamps its decodes for `build-pack.sh` as
 [Volcanoes'](#checked-and-stamped-decodes) does.
 
 North Polar Expedition is **single-sided**, so a disc set here is one capture.
-The library has two sets — two different copies of the disc, DS1 from the RCM's
-and DS2 from DMoore's, both captured in January 2021 — and each is decoded in
-its own right.
+The library has three sets — three different copies of the disc, DS1 from the
+RCM's and DS2 from DMoore's, both captured in January 2021, and DS3 from CCH's,
+captured on 2026-11-28 and kept as `.ddd.flac` — and each is decoded in its own
+right.
 
 ```sh
 nix develop
 ./decode-north-polar.sh --list
 ./decode-north-polar.sh --frames 30 DS1   # quick smoke test
 ./decode-north-polar.sh --frames all DS2  # one set in full
-./decode-north-polar.sh --frames all -j 2 # both sets at once
+./decode-north-polar.sh --frames all -j 2 # all three, two at a time
 ./build-pack.sh north-polar               # or decode them for the pack
 ```
 
-Sets are named `DS1` and `DS2`, matched regardless of case. Output goes to
+Sets are named `DS1` to `DS3`, matched regardless of case. Output goes to
 `<output root>/<set>/<decoder>-<date>/<capture basename>.*`, with the output
 root `/Users/Shared/Domesday86/Domesday86_Decodes/decode-script/north-polar`.
 

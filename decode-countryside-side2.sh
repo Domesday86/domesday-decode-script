@@ -6,8 +6,8 @@
 # The Countryside Disc (BBC, 1988) is a double-sided interactive videodisc
 # about today's countryside -- agriculture, the environment and the rural
 # community -- approached through case studies, simulation and data. The
-# library has five sets, each with one capture of this side, made between 2019
-# and 2021; each is decoded in its own right, so they can be compared against
+# library has six sets, each with one capture of this side, made between 2019
+# and 2026; each is decoded in its own right, so they can be compared against
 # each other or combined. Each pack has its own decode script: this is
 # Countryside Side 2's, the only list of its captures, and it checks and stamps
 # its decodes for build-pack.sh. The first side has its own,
@@ -113,7 +113,7 @@ USE_CVBS="${DD_CVBS:-1}"
 # threads and --cvbs/--tbc. They are part of each decode's stamp, and
 # build-pack.sh reads this line too, so it stays a single line.
 #
-# All five captures came off an LD-V4300D, whose ~8.5MHz digital-audio clock
+# All six captures came off an LD-V4300D, whose ~8.5MHz digital-audio clock
 # spur sits in the RF band, so the coherent subtraction is asked for
 # unconditionally. It estimates the tone and subtracts it in the time domain,
 # which -- unlike the old FFT-bin notch -- takes the spectral-leakage skirts
@@ -155,6 +155,7 @@ SETS=(
   "DS3|1|BBC_AIV/Countryside/Countryside_DS3/Countryside_DD86-DS3_Side2_20200803_CAV_PAL_00001-51000.ldf"
   "DS4|1|BBC_AIV/Countryside/Countryside_DS4/Countryside_DD86-DS4_Side2_20210106_CAV_PAL_00001-51000.ldf"
   "DS5|1|BBC_AIV/Countryside/Countryside_DS5/Countryside_DD86-DS5_Side2_20191226_CAV_PAL_00001-51000.ldf"
+  "DS6|1|BBC_AIV/Countryside/Countryside_DS6/Countryside_DD86-DS6_Side2_20261128_CAV_PAL_00001-51000.ddd.flac"
 )
 
 # ---------------------------------------------------------------------------
@@ -209,7 +210,7 @@ decode is stale or unstamped is refused: --force decodes it again, and --adopt
 checks the decode that is there and stamps it if it passes. Only a decode made
 by the build flake.lock pins, in CVBS, is stamped.
 
-Every set is decoded with --V4300D_coherent_subtract: all five captures were
+Every set is decoded with --V4300D_coherent_subtract: all six captures were
 made on an LD-V4300D, so its ~8.5MHz clock spur is in their RF, and subtracting
 the tone coherently removes its leakage skirts as well as the tone.
 
@@ -237,7 +238,7 @@ Examples:
   ${0##*/} -f 30 DS1               # quick smoke test of one set
   ${0##*/} DS1                     # set 1, first 1000 frames
   ${0##*/} --frames all DS3        # one set in full
-  ${0##*/} --frames all -j 2       # all five sets, two at a time
+  ${0##*/} --frames all -j 2       # all six sets, two at a time
 EOF
 }
 

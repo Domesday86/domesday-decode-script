@@ -480,6 +480,48 @@ dag:
         encoder_preset:
           type: string
           value: slow
+    - id: 22
+      stage: PAL_CVBS_Source
+      node_type: SOURCE
+      display_name: CVBS Source
+      user_label: DS6
+      x: 50
+      y: 675
+      parameters:
+        c_path:
+          type: string
+          value: ""
+        input_path:
+          type: string
+          value: ""
+        sample_encoding:
+          type: string
+          value: From metadata
+        y_path:
+          type: string
+          value: ""
+    - id: 23
+      stage: frame_map
+      node_type: TRANSFORM
+      display_name: Frame Map
+      user_label: DS6 map
+      x: 275
+      y: 675
+      parameters:
+        ranges:
+          type: string
+          value: ""
+    - id: 24
+      stage: fm_beat_cancel
+      node_type: TRANSFORM
+      display_name: FM Beat Cancel
+      user_label: DS6 beat
+      x: 387
+      y: 675
+      parameters:
+        carrier_black_mhz:
+          type: double
+          value: 7.1
   edges:
     - from: 1
       to: 6
@@ -521,3 +563,9 @@ dag:
       to: 14
     - from: 20
       to: 21
+    - from: 22
+      to: 23
+    - from: 23
+      to: 24
+    - from: 24
+      to: 11

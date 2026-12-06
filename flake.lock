@@ -13,11 +13,11 @@
         "videosynth": "videosynth"
       },
       "locked": {
-        "lastModified": 1795370881,
-        "narHash": "sha256-xWkYhEns8PpfsJ6sQMS+xAjvTJCQfAPNW4qTgjxULXg=",
+        "lastModified": 1796059035,
+        "narHash": "sha256-ImnqTm/1Mvgc0sjcWL7yHeGn1V4nSZAoaGc26CAR9hg=",
         "owner": "decode-orc",
         "repo": "decode-orc",
-        "rev": "07f284b43fdca2e7cc011c4adb711eaba90fd60f",
+        "rev": "f3b9adde39f804d82db75382b6e479f27cd68a85",
         "type": "github"
       },
       "original": {

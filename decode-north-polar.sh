@@ -8,9 +8,10 @@
 # members of an expedition to the North Pole. It is not a BBC title, but it is an
 # AIV-era disc captured the same way as the rest of the library. Being
 # single-sided, a disc set here is one capture rather than the four a Domesday
-# set holds. The library has two sets -- two independent captures of two
-# different copies of the disc, both made in January 2021 -- and each is decoded
-# in its own right, so they can be compared against each other or combined.
+# set holds. The library has three sets -- three independent captures of
+# three different copies of the disc, two made in January 2021 and one (DS3) in
+# November 2026 -- and each is decoded in its own right, so they can be compared
+# against each other or combined.
 # Each pack has its own decode script: this is North Polar's, the only list of
 # its captures, and it checks and stamps its decodes for build-pack.sh.
 #
@@ -117,7 +118,7 @@ USE_CVBS="${DD_CVBS:-1}"
 # threads and --cvbs/--tbc. They are part of each decode's stamp, and
 # build-pack.sh reads this line too, so it stays a single line.
 #
-# Both captures came off an LD-V4300D, whose ~8.5MHz digital-audio clock
+# All three captures came off an LD-V4300D, whose ~8.5MHz digital-audio clock
 # spur sits in the RF band, so the coherent subtraction is asked for
 # unconditionally. It estimates the tone and subtracts it in the time domain,
 # which -- unlike the old FFT-bin notch -- takes the spectral-leakage skirts
@@ -132,15 +133,19 @@ USE_CVBS="${DD_CVBS:-1}"
 # 1.000 with near-full demodulator confidence. So the front end is switched
 # off, as on the Domesday National B sides, rather than left to write an .efm
 # of noise. With --noEFM the decode has no .efm or .efm.meta, and its stamp
-# (lib/decode.sh) does not expect them.
+# (lib/decode.sh) does not expect them. DS3, a later capture of a third copy,
+# has not been probed: it is the same disc, so it is decoded the same way.
+#
+# DS3 is the Domesday Duplicator's own native FLAC (.ddd.flac), kept as it was
+# uploaded rather than repacked as an .ldf; ld-decode reads both.
 DECODE_FLAGS=(--pal --noEFM --V4300D_coherent_subtract)
 
 # What a finished decode is checked against before it is stamped: the
 # capture's last picture, which its file name gives (_PAL_a-b), or SIDE_FRAMES
-# for one whose name does not. Neither capture reaches the lead-out. DS2's
-# runs to picture 54348, past the 54000 a CAV side usually holds, and DS1's
-# stops on picture 51438, one past its name, while the disc goes on (probes
-# of both captures' ends).
+# for one whose name does not. DS2's runs to picture 54348, past the 54000 a
+# CAV side usually holds, and DS1's stops on picture 51438, one past its name,
+# while the disc goes on (probes of both captures' ends). DS3's capture
+# metadata gives its programme end as picture 54348 too, as DS2's.
 SIDE_FRAMES=54348
 
 FORCE=0
@@ -160,12 +165,13 @@ START_OVERRIDE=""
 # first frame of the side's content. It is 1 for every capture here, each of
 # which begins at the head of the side; the column exists for a side the player
 # lost and had to be captured in more than one pass, whose later part picks up
-# mid-disc (neither North Polar capture is one).
+# mid-disc (no North Polar capture is one).
 # ---------------------------------------------------------------------------
 
 SETS=(
   "DS1|1|BBC_AIV/North_Polar_Expedition/NPE_DS1/North_Polar_Expedition_DD86-DS1_Side1_20210103_CAV_PAL_00001-51437.ldf"
   "DS2|1|BBC_AIV/North_Polar_Expedition/NPE_DS2/North_Polar_Expedition_DD86-DS2_Side1_20210103_CAV_PAL_00001-54348.ldf"
+  "DS3|1|BBC_AIV/North_Polar_Expedition/NPE_DS3/North_Polar_Expedition_DD86-DS3_Side1_20261128_CAV_PAL_00001-54348.ddd.flac"
 )
 
 # ---------------------------------------------------------------------------
@@ -221,12 +227,12 @@ decode is stale or unstamped is refused: --force decodes it again, and --adopt
 checks the decode that is there and stamps it if it passes. Only a decode made
 by the build flake.lock pins, in CVBS, is stamped.
 
-Every set is decoded with --V4300D_coherent_subtract: both captures were
+Every set is decoded with --V4300D_coherent_subtract: all three captures were
 made on an LD-V4300D, so its ~8.5MHz clock spur is in their RF, and subtracting
 the tone coherently removes its leakage skirts as well as the tone.
 
 EFM is decoded on no set (--noEFM). North Polar Expedition carries no digital
-audio: frame-sync probes right across both captures found none. It is asserted
+audio: frame-sync probes right across DS1 and DS2 found none. It is asserted
 here rather than offered as a flag, for the same reason the PAL and CAV of
 these captures are: it is a fact about the disc.
 
@@ -247,7 +253,7 @@ Examples:
   ${0##*/} -f 30 DS1               # quick smoke test of one set
   ${0##*/} DS1                     # set 1, first 1000 frames
   ${0##*/} --frames all DS2        # one set in full
-  ${0##*/} --frames all -j 2       # both sets at once
+  ${0##*/} --frames all -j 2       # all three sets, two at a time
 EOF
 }
 

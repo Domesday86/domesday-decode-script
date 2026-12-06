@@ -7,10 +7,17 @@
 # lib/stage.sh sourced first.
 
 # decode_base <relpath>: the name a capture's decode is filed under -- its
-# basename without .ldf, spaces turned into dashes.
+# basename without its extension, spaces turned into dashes. A capture is
+# either an .ldf (ld-compress's Ogg-wrapped FLAC) or a .ddd.flac (the
+# Domesday Duplicator's own native FLAC, kept as uploaded); ld-decode reads
+# both.
 decode_base() {
   local b="${1##*/}"
-  b="${b%.ldf}"
+  case "$b" in
+    *.ddd.flac) b="${b%.ddd.flac}" ;;
+    *.flac) b="${b%.flac}" ;;
+    *) b="${b%.ldf}" ;;
+  esac
   printf '%s\n' "${b// /-}"
 }
 

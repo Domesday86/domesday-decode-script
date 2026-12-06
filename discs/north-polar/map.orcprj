@@ -139,6 +139,52 @@ dag:
         carrier_black_mhz:
           type: double
           value: 7.1
+    - id: 8
+      stage: PAL_CVBS_Source
+      node_type: SOURCE
+      display_name: CVBS Source
+      user_label: DS3
+      x: 50
+      y: 300
+      parameters:
+        c_path:
+          type: string
+          value: ""
+        input_path:
+          type: string
+          value: ""
+        sample_encoding:
+          type: string
+          value: From metadata
+        y_path:
+          type: string
+          value: ""
+    - id: 9
+      stage: frame_map
+      node_type: TRANSFORM
+      display_name: Frame Map
+      user_label: DS3 map
+      x: 275
+      y: 300
+      tool_refresh:
+        tool: field_mapping
+      parameters:
+        ranges:
+          type: string
+          value: ""
+    - id: 10
+      stage: fm_beat_cancel
+      node_type: TRANSFORM
+      display_name: FM Beat Cancel
+      user_label: DS3 beat
+      x: 387
+      y: 300
+      tool_refresh:
+        tool: fm_beat_calibration
+      parameters:
+        carrier_black_mhz:
+          type: double
+          value: 7.1
   edges:
     - from: 1
       to: 3
@@ -152,3 +198,9 @@ dag:
       to: 5
     - from: 4
       to: 7
+    - from: 8
+      to: 9
+    - from: 9
+      to: 5
+    - from: 9
+      to: 10

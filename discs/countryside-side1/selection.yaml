@@ -33,6 +33,14 @@ video:
     # with them would blur.
     - set: DS3
       reason: soft (5-6 MHz response 0.09), and adds least; stacking it would blur the detail the sharp sets carry
+    # DS6, a new copy captured by CCH in November 2026 (orc-f3b9add,
+    # 2026-12-05): the noisiest set (σ 21.03, white SNR 29.8 dB, against
+    # 4.35-6.18 and 35.0-36.5 dB for the four sharp sets), with 1% of the
+    # weight; leaving it out costs 0.01 of the predicted σ (2.34 against
+    # 2.33 with all six). Its decode also clamps about 1.37 billion samples,
+    # where the sharp sets clamp thousands.
+    - set: DS6
+      reason: by far the noisiest (σ 21.03), 1% of the weight; leaving it out costs 0.01 of the predicted σ
 
 vfs:
   # By data loss after C2: DS2 0.0000%, DS4 0.0001%, DS5 0.0001%, DS3
@@ -43,4 +51,11 @@ vfs:
   # twice; they are two captures (different dates, noise and dropouts), whose
   # only bad sectors are the gaps in the EFM timeline that every set shares.
   sets: [DS2, DS4, DS5, DS3, DS1]
-  dropped: []
+  dropped:
+    # DS6's EFM image holds 8544 sectors against about 34120 for the others,
+    # and vfs-stacker finds no sector where it overlaps another set: 8083 of
+    # them are "only good", which for a side every other set reads in full
+    # means its sector addresses do not line up with the disc's. Voting it
+    # would put misplaced sectors into the image.
+    - set: DS6
+      reason: its EFM image is a quarter the length of the others' and overlaps none of them; its sectors are misaddressed

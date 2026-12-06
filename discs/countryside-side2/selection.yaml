@@ -32,17 +32,29 @@ video:
     # blur.
     - set: DS3
       reason: soft (5-6 MHz response 0.09), and adds least; stacking it would blur the detail the sharp sets carry
+    # DS6, a new copy captured by CCH in November 2026 (orc-f3b9add,
+    # 2026-12-05): sharp (5-6 MHz response 1.02) but the noisiest set (σ
+    # 17.69, white SNR 31.0 dB, against 3.34-5.54 and 35.9-36.9 dB for the
+    # four sharp sets), with 1% of the weight; leaving it out costs 0.02 of
+    # the predicted σ (2.02 against 2.0 with all six).
+    - set: DS6
+      reason: by far the noisiest sharp set (σ 17.69), 1% of the weight; leaving it out costs 0.02 of the predicted σ
 
 vfs:
   # By data loss after C2: DS4 0.0446%, DS2 0.0575%, DS3 0.0777%, DS1
-  # 0.1654%, DS5 0.1860%. The five agree wherever two of them recovered a
-  # sector, and stacked they recover every sector the filesystem depends on
-  # (GOOD). DS3 is in the VFS though not the video: softness costs the
-  # picture, not the data, and DS3 alone recovered 14 of the sectors the
-  # filesystem needs, which no other set has.
-  sets: [DS4, DS2, DS3, DS1, DS5]
+  # 0.1654%, DS5 0.1860%, DS6 0.3396% (orc-f3b9add, 2026-12-05). The six
+  # agree wherever two of them recovered a sector, and stacked they recover
+  # every sector the filesystem depends on (GOOD). DS3 is in the VFS though
+  # not the video: softness costs the picture, not the data, and DS3 alone
+  # recovered 8 of the sectors the filesystem needs, which no other set has
+  # (26 in all: 292-300, 42166-42251 in pairs, 63742-63750; 14 needed in the
+  # orc-a690be7 run). DS6 (CCH, November 2026) is last: the most damaged
+  # (0.34% loss after C2), it agrees with every other set wherever both
+  # recovered a sector, but recovers none they lack, so it is a vote and no
+  # more.
+  sets: [DS4, DS2, DS3, DS1, DS5, DS6]
   dropped: []
-  # Those 14 sectors rest on one capture, so the image cannot pass the
+  # Those 8 sectors rest on one capture, so the image cannot pass the
   # bit-perfect test, which wants every needed sector from two. Each passed
   # the EFM decoder's own error correction in DS3, and no set disagrees with
   # it; only a second capture is missing. single-source accepts that, and
